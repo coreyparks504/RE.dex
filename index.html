@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>RE.dex — Intelligence Command Center</title>
+  <style>
+    :root { color-scheme: dark; --bg:#090909; --panel:#151515; --line:#2b2b2b; --muted:#929292; --red:#ff4545; }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--bg); color:#f5f5f5; font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
+    header { padding:22px 20px; border-bottom:1px solid var(--line); }
+    .brand { font-size:30px; font-weight:850; letter-spacing:3px; }
+    .brand span { color:var(--red) }
+    .tagline { margin-top:5px; color:var(--muted); font-size:10px; letter-spacing:2.5px; }
+    main { width:min(900px,100%); margin:auto; padding:22px 16px 50px; }
+    .status { color:#8be0a6; font-size:12px; margin:5px 0 22px; }
+    h2 { font-size:16px; font-weight:650; margin:0 0 14px; }
+    .stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:18px; }
+    .stat,.panel { background:var(--panel); border:1px solid var(--line); border-radius:13px; }
+    .stat { padding:14px 12px; }
+    .stat small { color:var(--muted); font-size:10px; letter-spacing:1px; }
+    .stat strong { display:block; font-size:22px; margin-top:7px; }
+    .panel { padding:17px; margin:14px 0; }
+    select,input,button { font:inherit; border-radius:9px; padding:12px; }
+    select,input { background:#202020; color:#fff; border:1px solid #3b3b3b; }
+    select { width:100%; margin-top:4px; }
+    .hint,.footnote { color:var(--muted); font-size:12px; line-height:1.55; }
+    #messages { min-height:145px; max-height:330px; overflow:auto; margin:12px 0; }
+    .message { background:#222; border-radius:10px; padding:12px; margin:9px 0; white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px; }
+    .message.user { border-left:3px solid var(--red); }
+    .composer { display:flex; gap:8px; }
+    .composer input { min-width:0; flex:1; }
+    button { background:var(--red); color:white; border:0; font-weight:700; cursor:pointer; }
+    button.secondary { background:#292929; border:1px solid #414141; }
+    .wide { width:100%; margin-top:10px; }
+    @media(max-width:430px) { .stat strong { font-size:18px } .stat { padding:12px 9px } .composer { flex-direction:column } .composer button { width:100% } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">RE<span>.</span>dex</div>
+    <div class="tagline">RECURSIVE INTELLIGENCE SYSTEM</div>
+  </header>
+  <main>
+    <div class="status">● PROTOTYPE ONLINE — LOCAL DEMO MODE</div>
+    <h2>Intelligence Command Center</h2>
+    <section class="stats" aria-label="Usage overview">
+      <div class="stat"><small>MESSAGES</small><strong id="messageCount">0</strong></div>
+      <div class="stat"><small>EST. TOKENS</small><strong id="tokenCount">0</strong></div>
+      <div class="stat"><small>CONNECTED MODELS</small><strong>0</strong></div>
+    </section>
+
+    <section class="panel">
+      <h2>Model routing</h2>
+      <select id="model">
+        <option value="demo">Local Demo Mode</option>
+        <option disabled>OpenAI — connection not configured</option>
+        <option disabled>Gemini — connection not configured</option>
+        <option disabled>Claude — connection not configured</option>
+      </select>
+      <p class="hint">Provider connections are not active yet. This selector currently identifies the prototype mode only.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Talk to RE.dex</h2>
+      <div id="messages" aria-live="polite">
+        <div class="message">RE.dex initialized. Enter a test command below.</div>
+      </div>
+      <form class="composer" id="chatForm">
+        <input id="prompt" autocomplete="off" placeholder="Enter a command…" aria-label="Your message">
+        <button type="submit">SEND</button>
+      </form>
+      <p class="footnote">Demo only: messages are not sent to an AI provider.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Project memory</h2>
+      <p class="hint" id="memoryStatus">No project memory saved in this browser yet.</p>
+      <button class="secondary wide" id="saveMemory" type="button">SAVE PROJECT MEMORY</button>
+      <p class="footnote">This saves a small demo note in this browser's local storage. It is not cloud-synced.</p>
+    </section>
+    <p class="footnote">RE.dex v0.1 · Frontend prototype · No external AI connected · No API keys required.</p>
+  </main>
+  <script>
+    let messages = 0;
+    let estimatedTokens = 0;
+    const list = document.getElementById('messages');
+    const input = document.getElementById('prompt');
+
+    document.getElementById('chatForm').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+
+      const userMessage = document.createElement('div');
+      userMessage.className = 'message user';
+      userMessage.textContent = 'YOU: ' + text;
+      list.appendChild(userMessage);
+
+      const reply = document.createElement('div');
+      reply.className = 'message';
+      reply.textContent = 'RE.dex: I received your command. I am currently running in local demo mode; connecting real AI models is a future development step.';
+      list.appendChild(reply);
+
+      messages += 2;
+      estimatedTokens += Math.ceil(text.length / 4);
+      document.getElementById('messageCount').textContent = messages;
+      document.getElementById('tokenCount').textContent = estimatedTokens;
+      input.value = '';
+      list.scrollTop = list.scrollHeight;
+    });
+
+    const memoryStatus = document.getElementById('memoryStatus');
+    if (localStorage.getItem('redex_demo_memory')) {
+      memoryStatus.textContent = 'Project memory restored from this browser.';
+    }
+    document.getElementById('saveMemory').addEventListener('click', function() {
+      localStorage.setItem('redex_demo_memory', 'RE.dex is a personal multi-AI intelligence project.');
+      memoryStatus.textContent = 'Demo project memory saved in this browser.';
+    });
+  </script>
+</body>
+</html>
